@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decisor – deixa que eu escolho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #2b4eff;
+    --azul-escuro: #1a2fa8;
+    --rosa: #ff5c8a;
+    --claro: #eaf0ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--azul);
+    color: #fff;
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 32px 20px;
+  }
+  main { width: 100%; max-width: 560px; }
+  h1 { font-size: clamp(2.4rem, 9vw, 3.6rem); font-weight: 800; margin: 0 0 8px; line-height: 1; }
+  p.sub { margin: 0 0 24px; font-size: 1.1rem; color: var(--claro); }
+  label { font-weight: 700; display: block; margin-bottom: 8px; }
+  textarea {
+    width: 100%; height: 150px; resize: vertical;
+    border: 3px solid #fff; border-radius: 14px;
+    padding: 14px; font: inherit; font-size: 1.05rem;
+    background: var(--azul-escuro); color: #fff;
+  }
+  textarea::placeholder { color: #9fb0ff; }
+  button {
+    margin-top: 14px; width: 100%;
+    font: inherit; font-weight: 800; font-size: 1.3rem;
+    padding: 16px; border: 0; border-radius: 14px;
+    background: var(--rosa); color: #fff; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.08); }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #resultado {
+    margin-top: 28px; padding: 26px 20px; border-radius: 14px;
+    background: #fff; color: var(--azul-escuro);
+    font-size: clamp(1.8rem, 7vw, 2.6rem); font-weight: 800;
+    text-align: center; overflow-wrap: anywhere;
+  }
+  #resultado.vazio { background: transparent; border: 3px dashed #9fb0ff; color: #9fb0ff; font-size: 1.1rem; font-weight: 400; }
+  #resultado.sorteando { color: #8a97d6; }
+  h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+  ul { margin: 0; padding-left: 20px; color: var(--claro); }
+  li { margin-bottom: 4px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Decisor</h1>
+  <p class="sub">Não sabe o que escolher? Escreva as opções e eu sorteio uma.</p>
+
+  <label for="opcoes">Suas opções (uma por linha)</label>
+  <textarea id="opcoes" placeholder="Pizza&#10;Hambúrguer&#10;Sushi&#10;Tapioca"></textarea>
+  <button id="botao">Sortear</button>
+
+  <div id="resultado" class="vazio" aria-live="polite">O resultado aparece aqui</div>
+
+  <h2>Já saíram</h2>
+  <ul id="historico"></ul>
+</main>
+
+<script>
+  const campo = document.getElementById("opcoes");
+  const botao = document.getElementById("botao");
+  const resultado = document.getElementById("resultado");
+  const historico = document.getElementById("historico");
+
+  function pegarOpcoes() {
+    return campo.value
+      .split("\n")
+      .map(linha => linha.trim())
+      .filter(linha => linha !== "");
+  }
+
+  function sortear() {
+    const opcoes = pegarOpcoes();
+
+    if (opcoes.length < 2) {
+      resultado.className = "vazio";
+      resultado.textContent = "Escreva pelo menos 2 opções, uma por linha.";
+      return;
+    }
+
+    botao.disabled = true;
+    resultado.className = "sorteando";
+    let voltas = 0;
+
+    // Mostra opções passando rápido antes de revelar a escolhida
+    const giro = setInterval(() => {
+      resultado.textContent = opcoes[Math.floor(Math.random() * opcoes.length)];
+      voltas++;
+      if (voltas >= 15) {
+        clearInterval(giro);
+        const escolhida = opcoes[Math.floor(Math.random() * opcoes.length)];
+        resultado.className = "";
+        resultado.textContent = escolhida;
+        const item = document.createElement("li");
+        item.textContent = escolhida;
+        historico.prepend(item);
+        botao.disabled = false;
+      }
+    }, 90);
+  }
+
+  botao.addEventListener("click", sortear);
+</script>
+</body>
+</html>
